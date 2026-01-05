@@ -1,0 +1,45 @@
+
+# 1. 彻底忽略密钥/令牌/敏感文件（杜绝安全扫描）
+
+tokens.txt
+
+*.token
+
+*.key
+
+*.pem
+
+*.secret
+
+*.password
+
+*.credential
+
+# 2. 彻底忽略所有STL大文件（杜绝体积超限）
+
+*.stl
+
+# 3. 忽略其他大文件/冗余文件
+
+*.zip
+
+*.rar
+
+*.7z
+
+*.gz
+
+*.obj
+
+*.bin
+
+# 4. 忽略系统/开发冗余文件
+
+.DS_Store
+
+*.log
+
+__pycache__/
+
+*.pyc
+

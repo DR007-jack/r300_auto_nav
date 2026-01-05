@@ -1,0 +1,87 @@
+<launch>
+
+  <!-- =========================
+       1) 底盘相关参数（Scout Mini 实车）
+       ========================= -->
+
+  <!-- CAN 设备名：你的 can 接口是 can0 -->
+  <arg name="port_name" default="can0" />
+
+  <!-- 是否仿真：实车必须是 false -->
+  <arg name="simulated_robot" default="false" />
+
+  <!-- 底盘发布的里程计话题名（原始 odom） -->
+  <arg name="odom_topic_name" default="odom_scout" />
+
+  <!-- 是否是 scout_mini 版本 -->
+  <arg name="is_scout_mini" default="true" />
+
+  <!-- 是否让底盘发布 odom（建议 true，后续 EKF/导航都需要） -->
+  <arg name="odom_pub" default="true" />
+
+
+  <!-- =========================
+       2) 启动底盘驱动（核心）
+       scout_base.launch 负责：
+       - 通过 CAN 控制底盘
+       - 订阅速度指令（通常是 /cmd_vel，具体看 scout_base 实现）
+       - 发布里程计/TF/状态等（取决于参数）
+       ========================= -->
+  <include file="$(find scout_base)/launch/scout_base.launch">
+    <arg name="port_name"       value="$(arg port_name)" />
+    <arg name="simulated_robot" value="$(arg simulated_robot)" />
+    <arg name="odom_topic_name" value="$(arg odom_topic_name)" />
+    <arg name="is_scout_mini"   value="$(arg is_scout_mini)" />
+    <arg name="odom_pub"        value="$(arg odom_pub)" />
+  </include>
+
+
+  <!-- =========================
+       3) Odom + IMU EKF 融合（robot_localization）
+       - 融合轮速里程计 + IMU（以及 yaml 里配置的其他传感器）
+       - 输出融合后的 /odom
+       ========================= -->
+  <node if="$(arg odom_pub)"
+        pkg="robot_localization"
+        type="ekf_localization_node"
+        name="ekf_localization"
+        output="screen">
+
+    <!-- EKF 默认输出 odometry/filtered，这里重映射为 /odom -->
+    <remap from="odometry/filtered" to="odom" />
+
+    <!-- EKF 参数文件 -->
+    <rosparam command="load" file="$(find r300_bringup)/param/ekf/robot_localization.yaml" />
+  </node>
+
+
+  <!-- =========================
+       4) 仿真相关（Gazebo/URDF）
+       实车不需要：默认 use_gazebo=false，不会执行本段
+       注意：XML 注释里不能出现连续两个减号（例如 inorder 参数前的那两个减号）
+       ========================= -->
+  <arg name="use_gazebo" default="false" />
+
+  <group if="$(arg use_gazebo)">
+
+    <!-- gazebo model xacro -->
+    <arg name="model"
+         default="$(find xacro)/xacro --inorder '$(find r300_simulation)/models/r300_2dlidar.xacro'"/>
+
+    <param name="robot_description" command="$(arg model)"/>
+
+    <node name="urdf_spawner"
+          pkg="gazebo_ros"
+          type="spawn_model"
+          respawn="false"
+          output="screen"
+          args="-urdf -model r300 -param robot_description"/>
+
+    <!-- robot_state_publisher -->
+    <node name="robot_state_publisher"
+          pkg="robot_state_publisher"
+          type="robot_state_publisher"/>
+  </group>
+
+</launch>
+

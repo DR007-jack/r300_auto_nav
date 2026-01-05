@@ -1,0 +1,11 @@
+<launch>
+  <!-- 你现在确认的飞控串口：ttyUSB1 的 by-id -->
+  <arg name="fcu_url" default="/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0:115200"/>
+
+  <!-- 如果你后面确定是 115200，把上面的 :57600 改成 :115200 即可 -->
+
+  <include file="$(find mavros)/launch/apm.launch">
+    <arg name="fcu_url" value="$(arg fcu_url)"/>
+  </include>
+</launch>
+

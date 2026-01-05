@@ -1,0 +1,2 @@
+set(scout_msgs_MESSAGE_FILES "/home/amov/amovcar/src/R300/scout_ros/scout_msgs/msg/ScoutStatus.msg;/home/amov/amovcar/src/R300/scout_ros/scout_msgs/msg/ScoutMotorState.msg;/home/amov/amovcar/src/R300/scout_ros/scout_msgs/msg/ScoutLightState.msg;/home/amov/amovcar/src/R300/scout_ros/scout_msgs/msg/ScoutLightCmd.msg;/home/amov/amovcar/src/R300/scout_ros/scout_msgs/msg/ScoutBmsStatus.msg;/home/amov/amovcar/src/R300/scout_ros/scout_msgs/msg/ScoutDriverState.msg")
+set(scout_msgs_SERVICE_FILES "")

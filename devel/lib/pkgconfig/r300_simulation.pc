@@ -1,0 +1,8 @@
+prefix=/home/amov/amovcar/devel
+
+Name: r300_simulation
+Description: Description of r300_simulation
+Version: 0.0.0
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 

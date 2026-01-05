@@ -1,0 +1,8 @@
+prefix=/home/amov/amovcar/install
+
+Name: amovcar_function
+Description: Description of amovcar_function
+Version: 0.0.0
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 

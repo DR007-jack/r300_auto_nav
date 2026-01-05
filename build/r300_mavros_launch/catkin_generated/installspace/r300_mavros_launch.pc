@@ -1,0 +1,8 @@
+prefix=/home/amov/amovcar/install
+
+Name: r300_mavros_launch
+Description: Description of r300_mavros_launch
+Version: 0.0.0
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 
