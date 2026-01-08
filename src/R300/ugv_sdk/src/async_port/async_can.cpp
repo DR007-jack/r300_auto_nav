@@ -83,12 +83,22 @@ bool AsyncCAN::Open() {
 
 void AsyncCAN::Close() {
   io_context_.stop();
-  if (io_thread_.joinable()) io_thread_.join();
+  if (io_thread_.joinable()) {
+    if (std::this_thread::get_id() == io_thread_.get_id()) {
+      // Avoid joining the current thread when Close() is called from callbacks.
+      io_thread_.detach();
+    } else {
+      io_thread_.join();
+    }
+  }
   io_context_.reset();
   
   // release port fd
-  const int close_result = ::close(can_fd_);
-  can_fd_ = -1;
+  if (can_fd_ >= 0) {
+    const int close_result = ::close(can_fd_);
+    (void)close_result;
+    can_fd_ = -1;
+  }
 
   port_opened_ = false;
 }
@@ -135,3 +145,4 @@ void AsyncCAN::SendFrame(const struct can_frame &frame) {
 }
 
 }  // namespace westonrobot
+

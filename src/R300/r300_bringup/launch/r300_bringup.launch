@@ -6,7 +6,7 @@
     <arg name="odom_topic_name" default="odom" />
     <arg name="is_scout_mini" default="true" />
     <!-- <arg name="pub_tf" default="false" /> -->
-    <arg name="odom_pub" default="false" />
+    <arg name="odom_pub" default="true" />
 
     <include file="$(find scout_base)/launch/scout_base.launch">
         <arg name="port_name" default="$(arg port_name)" />

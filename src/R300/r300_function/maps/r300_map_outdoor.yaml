@@ -1,0 +1,7 @@
+image: /home/amov/amovcar/src/R300/r300_function/maps/r300_map_outdoor.pgm
+resolution: 0.050000
+origin: [-14.133127, -23.199010, 0.000000]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196
+

@@ -1,7 +1,7 @@
 <launch>
 
 	<include file="$(find realsense2_camera)/launch/rs_d435i.launch">
-		<arg name="serial_no_camera2" default="046222070454"/>
+		<arg name="serial_no_camera2" default="938422075253"/>
 	</include>
 
 </launch>

@@ -297,7 +297,7 @@ namespace westonrobot
     odom_msg.twist.twist.angular.z = angular_speed_;
     if(odom_pub)
     {
-        // tf_broadcaster_.sendTransform(tf_msg);
+        tf_broadcaster_.sendTransform(tf_msg);
         odom_publisher_.publish(odom_msg);
     }
   }
