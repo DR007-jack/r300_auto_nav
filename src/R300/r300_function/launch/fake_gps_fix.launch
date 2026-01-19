@@ -1,0 +1,14 @@
+<launch>
+  <arg name="latitude" default="31.2304" />
+  <arg name="longitude" default="121.4737" />
+  <arg name="altitude" default="0.0" />
+  <arg name="rate" default="5" />
+
+  <node pkg="r300_function" type="fake_gps_fix.py" name="fake_gps_fix" output="screen">
+    <param name="latitude" value="$(arg latitude)" />
+    <param name="longitude" value="$(arg longitude)" />
+    <param name="altitude" value="$(arg altitude)" />
+    <param name="rate" value="$(arg rate)" />
+  </node>
+</launch>
+

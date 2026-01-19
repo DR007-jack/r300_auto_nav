@@ -19,6 +19,11 @@
   <!-- 是否让底盘发布 odom（建议 true，后续 EKF/导航都需要） -->
   <arg name="odom_pub" default="true" />
 
+  <!-- 是否启动 robot_localization EKF
+       在室外导航中，r300_function/r300_outdoor_localization.launch 会启动自己的 EKF。
+       为避免同名 /ekf_localization 冲突，可将该项设为 false。 -->
+  <arg name="use_ekf" default="true" />
+
 
   <!-- =========================
        2) 启动底盘驱动（核心）
@@ -41,7 +46,7 @@
        - 融合轮速里程计 + IMU（以及 yaml 里配置的其他传感器）
        - 输出融合后的 /odom
        ========================= -->
-  <node if="$(arg odom_pub)"
+     <node if="$(arg use_ekf)"
         pkg="robot_localization"
         type="ekf_localization_node"
         name="ekf_localization"
@@ -84,4 +89,5 @@
   </group>
 
 </launch>
+
 

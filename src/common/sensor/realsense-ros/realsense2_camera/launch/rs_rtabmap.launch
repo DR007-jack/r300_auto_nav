@@ -1,29 +1,45 @@
 <launch>
-    <!-- 
-          NOTICE: Installation of rtabmap is required for using this launch file:
-                  For installation type:
-                        apt-get install ros-kinetic-rtabmap-ros
-    -->
-    <arg name="device_type_camera1"    		default="t265"/>
-    <arg name="device_type_camera2"    		default="d435i"/>	<!-- Note: using regular expression. match D435, D435i, D415... -->
-    <arg name="serial_no_camera1"    			default=""/>
-    <arg name="serial_no_camera2"    			default=""/>
-    <arg name="camera1"              			default="t265"/>		<!-- Note: Replace with camera name -->
-    <arg name="camera2"              			default="d435i"/>		<!-- Note: Replace with camera name -->
-    <arg name="clip_distance"             default="-2"/>
-    <arg name="use_rviz"                  default="true"/>
-    <arg name="use_rtabmapviz"            default="false"/>
+    <!-- NOTICE: Installation of rtabmap is required for using this launch file.
+         sudo apt install ros-melodic-rtabmap-ros -->
 
+    <arg name="device_type_camera1" default="t265"/>
+    <arg name="device_type_camera2" default="d435i"/>
+    <arg name="serial_no_camera1"   default=""/>
+    <arg name="serial_no_camera2"   default=""/>
+
+    <arg name="camera1" default="t265"/>     <!-- T265 话题前缀 /t265/ -->
+    <arg name="camera2" default="camera"/>   <!-- D435i 话题前缀 /camera/ -->
+
+    <arg name="clip_distance" default="-2"/>
+    <arg name="use_rviz" default="true"/>
+    <arg name="use_rtabmapviz" default="false"/>
+
+    <!-- ========== 关键：用 drop 把 /t265/odom/sample 降到约 30Hz ========== -->
+    <!-- drop 用法：drop IN_TOPIC X Y [OUT_TOPIC]
+         丢弃 X/每 Y 条消息，转发剩余的消息。
+         例如 X=17, Y=20 => 保留 3/20 ≈ 15% => 200Hz * 0.15 ≈ 30Hz
+    -->
+    <node pkg="topic_tools" type="drop" name="t265_odom_drop" output="screen"
+          args="/$(arg camera1)/odom/sample 17 20 /$(arg camera1)/odom/sample_throttled"/>
+
+    <!-- ========== RTAB-Map ========== -->
     <include file="$(find rtabmap_ros)/launch/rtabmap.launch">
-            <arg name="rtabmap_args"       value="--delete_db_on_start"/>
-            <arg name="depth_topic"        value="/$(arg camera2)/aligned_depth_to_color/image_raw"/>
-            <arg name="frame_id"           value="$(arg camera2)_link"/>
-            <arg name="visual_odometry"    value="false"/>
-            <arg name="odom_topic"         value="/$(arg camera1)/odom/sample"/>
-            <arg name="rgb_topic"          value="/$(arg camera2)/color/image_raw"/>
-            <arg name="camera_info_topic"  value="/$(arg camera2)/color/camera_info"/>
-            <arg name="queue_size"         value="200"/>
-            <arg name="rviz"               value="$(arg use_rviz)"/>
-            <arg name="rtabmapviz"         value="$(arg use_rtabmapviz)"/>
+        <arg name="rtabmap_args"      value="--delete_db_on_start"/>
+        <arg name="frame_id"          value="$(arg camera2)_link"/>
+
+        <arg name="visual_odometry"   value="false"/> <!-- 关闭 D435i VO，使用 T265 Odom -->
+        <arg name="odom_topic"        value="/$(arg camera1)/odom/sample_throttled"/>
+
+        <arg name="rgb_topic"         value="/$(arg camera2)/color/image_raw"/>
+        <arg name="depth_topic"       value="/$(arg camera2)/aligned_depth_to_color/image_raw"/>
+        <arg name="camera_info_topic" value="/$(arg camera2)/color/camera_info"/>
+
+        <arg name="queue_size"        value="500"/>
+        <arg name="approx_sync"       value="true"/>
+        <arg name="approx_sync_max_interval" value="0.1"/>
+
+        <arg name="rviz"              value="$(arg use_rviz)"/>
+        <arg name="rtabmapviz"        value="$(arg use_rtabmapviz)"/>
     </include>
 </launch>
+

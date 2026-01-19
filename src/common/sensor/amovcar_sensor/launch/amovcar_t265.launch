@@ -1,8 +1,43 @@
 <launch>
 
-	<include file="$(find realsense2_camera)/launch/rs_t265.launch">
-		<arg name="serial_no" default="201222111732
-"/>
-	</include>
+  <!-- T265 串口号 -->
+  <arg name="serial_no" default="224622112246"/>
+
+  <!-- fisheye 开关 -->
+  <arg name="enable_fisheye1" default="true"/>
+  <arg name="enable_fisheye2" default="true"/>
+
+  <!-- fisheye 分辨率（T265 常用） -->
+  <arg name="fisheye_width"  default="848"/>
+  <arg name="fisheye_height" default="800"/>
+
+  <!-- fisheye 帧率：你当前环境 15 会报不支持，所以默认用 30 -->
+  <arg name="fisheye_fps" default="30"/>
+
+  <!-- IMU 开关：需要 /t265/imu 就保持 true -->
+  <arg name="enable_gyro"  default="true"/>
+  <arg name="enable_accel" default="true"/>
+
+  <!-- IMU 融合配置 -->
+  <arg name="unite_imu_method" default="linear_interpolation"/>
+
+  <include file="$(find realsense2_camera)/launch/rs_t265.launch">
+    <arg name="serial_no"          value="$(arg serial_no)"/>
+    <arg name="unite_imu_method"   value="$(arg unite_imu_method)"/>
+
+    <!-- 覆盖 fisheye 开关 -->
+    <arg name="enable_fisheye1"    value="$(arg enable_fisheye1)"/>
+    <arg name="enable_fisheye2"    value="$(arg enable_fisheye2)"/>
+
+    <!-- 覆盖 fisheye 尺寸 + 帧率 -->
+    <arg name="fisheye_width"      value="$(arg fisheye_width)"/>
+    <arg name="fisheye_height"     value="$(arg fisheye_height)"/>
+    <arg name="fisheye_fps"        value="$(arg fisheye_fps)"/>
+
+    <!-- 覆盖 IMU 开关 -->
+    <arg name="enable_gyro"        value="$(arg enable_gyro)"/>
+    <arg name="enable_accel"       value="$(arg enable_accel)"/>
+  </include>
 
 </launch>
+

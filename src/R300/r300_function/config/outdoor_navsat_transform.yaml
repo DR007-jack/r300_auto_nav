@@ -1,0 +1,38 @@
+# Outdoor RTK navigation: convert GPS (lat/lon) to a local Cartesian frame and publish map->odom
+# Designed for MAVROS GPS + IMU + wheel odom and robot_localization EKF.
+
+frequency: 30
+
+# If true, the node will publish a TF from <utm_frame> to <world_frame>.
+# For move_base usage, we typically want map->odom, so keep world_frame as "map".
+broadcast_utm_transform: true
+broadcast_utm_transform_as_parent_frame: true
+
+# Publish /tf and/or /odometry/gps depending on settings.
+# We'll primarily rely on the TF tree (map->odom) and the fused odom topic.
+publish_filtered_gps: true
+
+# Frames (must match your TF tree)
+# navsat_transform_node in robot_localization typically publishes in the odom frame
+# and relies on TF tree integration. We'll keep odom as the output frame here.
+map_frame: map
+odom_frame: odom
+base_link_frame: base_link
+
+# Use IMU yaw to determine heading; if you don't have a good IMU yaw, set false and use odometry yaw.
+use_odometry_yaw: false
+
+# Magnetic declination (rad). If you don't know, keep 0 and correct later.
+magnetic_declination_radians: 0.0
+
+# If you know the yaw offset between the IMU frame and base_link, set here (rad).
+yaw_offset: 0.0
+
+# Zero altitude for 2D navigation. If you care about altitude, set false.
+zero_altitude: true
+
+# NOTE:
+# - Remap "gps/fix" to your MAVROS NavSatFix topic.
+# - Remap "imu" to your IMU topic.
+# - Remap "odometry/filtered" to your EKF output (the one in odom frame).
+

@@ -1,0 +1,4 @@
+<launch>
+    <!-- 双相机静态 TF 变换：t265_link → camera_link（刚性连接，外参固定） -->
+    <node pkg="tf" type="static_transform_publisher" name="t265_to_d435i_tf" args="0 0 0 0 0 0 t265_link camera_link 100" />
+</launch>

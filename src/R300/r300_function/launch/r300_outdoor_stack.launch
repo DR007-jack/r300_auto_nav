@@ -1,0 +1,68 @@
+<launch>
+
+  <!-- Outdoor stack entrypoint (real robot)
+       Why: avoid multiple gnome-terminal tabs and reduce race conditions / duplicate nodes.
+       This launch intentionally runs everything under a single roslaunch process. -->
+
+  <!-- Always use wall time for outdoor (no Gazebo). -->
+  <param name="/use_sim_time" value="false" />
+
+  <!-- MAVROS -->
+  <arg name="fcu_url" default="/dev/ttyUSB0:57600" />
+
+  <!-- Sensor topics / toggles -->
+  <arg name="imu_topic" default="/mavros/imu/data" />
+  <arg name="use_imu" default="true" />
+
+  <arg name="wheel_odom_topic" default="/odom" />
+
+  <!-- fake GPS chain (optional) -->
+  <arg name="use_fake_gps" default="false" />
+  <arg name="gps_fix_topic" default="/mavros/global_position/global" />
+  <arg name="fake_gps_topic" default="/fake_gps/fix" />
+
+  <!-- Early bringup helper: publish static map->odom -->
+  <arg name="publish_static_map_odom" default="true" />
+
+  <!-- Navigation -->
+  <arg name="open_rviz" default="true" />
+  <arg name="move_forward_only" default="false" />
+  <arg name="map_file" default="$(find r300_function)/maps/blank_map.yaml" />
+
+  <!-- 1) MAVROS (keep it independent, do not mark required to avoid taking down the whole stack) -->
+  <include file="$(find mavros)/launch/apm.launch">
+    <arg name="fcu_url" value="$(arg fcu_url)" />
+  </include>
+
+  <!-- 2) Base bringup (EKF disabled here to avoid name conflict with outdoor_localization EKF) -->
+  <include file="$(find r300_bringup)/launch/r300_bringup_without_gazebo.launch">
+    <arg name="use_ekf" value="false" />
+    <arg name="odom_topic_name" value="odom" />
+  </include>
+
+  <!-- 3) Outdoor localization (EKF + navsat_transform) -->
+  <include file="$(find r300_function)/launch/r300_outdoor_localization.launch">
+    <arg name="imu_topic" value="$(arg imu_topic)" />
+    <arg name="use_imu" value="$(arg use_imu)" />
+
+    <arg name="wheel_odom_topic" value="$(arg wheel_odom_topic)" />
+
+    <arg name="use_fake_gps" value="$(arg use_fake_gps)" />
+    <arg name="gps_fix_topic" value="$(arg gps_fix_topic)" />
+    <arg name="fake_gps_topic" value="$(arg fake_gps_topic)" />
+
+    <arg name="publish_static_map_odom" value="$(arg publish_static_map_odom)" />
+  </include>
+
+  <!-- 4) Lidar -->
+  <include file="$(find amovcar_sensor)/launch/amovcar_lidar.launch" />
+
+  <!-- 5) Navigation (map_server + move_base + optional rviz) -->
+  <include file="$(find r300_function)/launch/r300_navigation.launch">
+    <arg name="open_rviz" value="$(arg open_rviz)" />
+    <arg name="move_forward_only" value="$(arg move_forward_only)" />
+    <arg name="map_file" value="$(arg map_file)" />
+  </include>
+
+</launch>
+

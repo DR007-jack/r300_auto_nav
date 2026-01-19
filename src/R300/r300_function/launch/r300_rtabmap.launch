@@ -1,5 +1,30 @@
 <launch>
-	<include file="$(find realsense2_camera)/launch/rs_rtabmap.launch"/>
-</launch>
+  <!-- ===== 可配置：T265 -> D435i 的外参（单位：米 / 弧度）===== -->
+  <arg name="t265_to_cam_x"   default="0.0" />
+  <arg name="t265_to_cam_y"   default="0.0" />
+  <arg name="t265_to_cam_z"   default="0.0" />
+  <arg name="t265_to_cam_yaw"   default="0.0" />
+  <arg name="t265_to_cam_pitch" default="0.0" />
+  <arg name="t265_to_cam_roll"  default="0.0" />
 
+  <!-- 发布周期（ms），静态 TF 100ms 足够 -->
+  <arg name="tf_period_ms" default="100" />
+
+  <!-- ===== 1) 启动 rtabmap（你原来的内容）===== -->
+  <include file="$(find realsense2_camera)/launch/rs_rtabmap.launch"/>
+
+  <!-- ===== 2) 关键：把 TF 树连起来（t265_link -> camera_link）===== -->
+  <!-- 参数顺序：x y z yaw pitch roll parent child period(ms) -->
+  <node pkg="tf" type="static_transform_publisher" name="t265_to_camera_tf"
+        args="$(arg t265_to_cam_x) $(arg t265_to_cam_y) $(arg t265_to_cam_z)
+              $(arg t265_to_cam_yaw) $(arg t265_to_cam_pitch) $(arg t265_to_cam_roll)
+              t265_link camera_link $(arg tf_period_ms)" />
+
+  <!-- =====（可选）3) 如果你还想减少启动初期的 TF 等待告警，可以放宽 rtabmap 等待 TF 的时间 ===== -->
+  <!--
+  <param name="rtabmap/rtabmap/wait_for_transform_duration" value="0.5"/>
+  <param name="rtabmap/rtabmap/tf_delay" value="0.1"/>
+  <param name="rtabmap/rtabmap/tf_tolerance" value="0.2"/>
+  -->
+</launch>
 

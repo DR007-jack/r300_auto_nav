@@ -1,0 +1,48 @@
+<launch>
+
+  <!-- MAVROS topics (adjust if your firmware publishes different ones) -->
+  <arg name="gps_fix_topic" default="/mavros/global_position/global" />
+  <!-- Set true to use simulated NavSatFix from /fake_gps/fix -->
+  <arg name="use_fake_gps" default="false" />
+  <arg name="fake_gps_topic" default="/fake_gps/fix" />
+  <arg name="imu_topic" default="/mavros/imu/data" />
+
+  <!-- EKF sensor selection
+    Set to false for the minimal bringup (pure wheel odom EKF) to avoid imu0 params.
+    When false, this launch will load outdoor_ekf_odom_only.yaml which contains no imu0* keys. -->
+  <arg name="use_imu" default="true" />
+
+  <!-- Wheel odom topic from scout_base -->
+  <arg name="wheel_odom_topic" default="/odom" />
+
+  <!-- Temporary helper for early bringup: publish a static map->odom so the map frame exists.
+    Disable this (set false) once navsat_transform is reliably publishing map->odom. -->
+  <arg name="publish_static_map_odom" default="true" />
+
+  <!-- EKF (odom frame) -->
+  <node pkg="robot_localization" type="ekf_localization_node" name="ekf_localization" output="screen" clear_params="true">
+    <rosparam if="$(arg use_imu)" command="load" file="$(find r300_function)/config/outdoor_ekf_localization.yaml" />
+    <rosparam unless="$(arg use_imu)" command="load" file="$(find r300_function)/config/outdoor_ekf_odom_only.yaml" />
+
+    <!-- ensure topics match your system -->
+    <remap from="/odom_scout" to="$(arg wheel_odom_topic)" />
+    <remap from="/mavros/imu/data" to="$(arg imu_topic)" />
+
+    <!-- default output is /odometry/filtered -->
+  </node>
+
+  <!-- Ensure the 'map' frame exists even before GPS fusion is fully available -->
+  <node if="$(arg publish_static_map_odom)" pkg="tf" type="static_transform_publisher" name="map_odom_static" args="0 0 0 0 0 0 map odom 10" />
+
+  <!-- NavSat transform: publishes map->odom TF using GPS + EKF output -->
+  <node pkg="robot_localization" type="navsat_transform_node" name="navsat_transform" output="screen" clear_params="true">
+    <rosparam command="load" file="$(find r300_function)/config/outdoor_navsat_transform.yaml" />
+
+  <remap if="$(arg use_fake_gps)" from="gps/fix" to="$(arg fake_gps_topic)" />
+  <remap unless="$(arg use_fake_gps)" from="gps/fix" to="$(arg gps_fix_topic)" />
+    <remap from="imu" to="$(arg imu_topic)" />
+    <remap from="odometry/filtered" to="/odometry/filtered" />
+  </node>
+
+</launch>
+

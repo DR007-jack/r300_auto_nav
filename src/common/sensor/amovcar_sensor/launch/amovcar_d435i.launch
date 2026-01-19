@@ -1,7 +1,34 @@
 <launch>
+  <!-- 核心：使用完整配置文件 rs_camera.launch，支持所有参数规范传递，无局限性 -->
+  <include file="$(find realsense2_camera)/launch/rs_camera.launch">
+    <!-- 1. 规范传递串口号（字符串类型，无溢出、无冗余，驱动可正确匹配） -->
+    <arg name="serial_no" value="938422075253"/>
+    
+    <!-- 2. 指定相机型号为 D435i，加载对应硬件配置 -->
+    <arg name="device_type" value="d435i"/>
 
-	<include file="$(find realsense2_camera)/launch/rs_d435i.launch">
-		<arg name="serial_no_camera2" default="938422075253"/>
-	</include>
+    <!-- 3. 保留稳定化配置，仅开启彩色流（核心修改：enable_color=true） -->
+    <arg name="enable_color"    value="true"/>   <!-- 核心修改：开启彩色流，支持彩色图像显示 -->
+    <arg name="enable_fisheye"  value="false"/>
+    <arg name="enable_gyro"     value="false"/>
+    <arg name="enable_accel"    value="false"/>
+    <arg name="enable_infra1"   value="false"/>
+    <arg name="enable_infra2"   value="false"/>
+    <arg name="enable_pointcloud" value="false"/>
+    <arg name="enable_sync"     value="true"/>   <!-- 可选优化：开启流同步，让彩色+深度图像时间戳对齐 -->
 
+    <!-- 4. 配置轻量流参数，平衡双流传输和带宽压力（避免传输失败） -->
+    <arg name="depth_width"     value="424"/>    <!-- 低分辨率，减少深度流数据量 -->
+    <arg name="depth_height"    value="240"/>
+    <arg name="depth_fps"       value="30"/>
+    <arg name="color_width"     value="640"/>    <!-- 彩色流分辨率适中，不占用过多带宽 -->
+    <arg name="color_height"    value="480"/>
+    <arg name="color_fps"       value="30"/>     <!-- 彩色流与深度流帧率一致，便于同步 -->
+
+    <!-- 5. 可选：开启深度对齐（彩色图像为底图，深度信息叠加对齐，RVIZ显示更直观） -->
+    <arg name="align_depth"     value="true"/>
+
+    <!-- 6. 启动时硬重置相机，清理缓存/异常（解决双流启动失败问题） -->
+    <arg name="initial_reset"   value="true"/>
+  </include>
 </launch>

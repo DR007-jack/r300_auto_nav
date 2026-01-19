@@ -1,73 +1,93 @@
 <launch>
-  <arg name="device_type_camera1"    default="t265"/>
-  <arg name="device_type_camera2"    default="d435i"/>
-  <arg name="serial_no_camera1"      default="952322110913"/>
-  <arg name="serial_no_camera2"      default="949122070957"/>
-  <arg name="camera1"                default="t265"/>
-  <arg name="camera2"                default="d435i"/>
-  <arg name="tf_prefix_camera1"      default="$(arg camera1)"/>
-  <arg name="tf_prefix_camera2"      default="$(arg camera2)"/>
-  <arg name="initial_reset"          default="true"/>  <!-- ✅ 硬件重置，清空残留占用 -->
+  <!-- ===================== 基本配置 ===================== -->
+  <arg name="serial_no_t265"   default="952322110913"/>
+  <arg name="serial_no_d435i"  default="949122070957"/>
+
+  <arg name="ns_t265"   default="t265"/>
+  <arg name="ns_d435i"  default="camera"/>   <!-- 建议保持 camera，和你之前 rtabmap 参数一致 -->
   
-  <!-- ============================================== -->
-  <!-- ✅ 核心优化：彻底关闭所有非核心功能，释放USB带宽 -->
-  <!-- ============================================== -->
-  <arg name="enable_fisheye"         default="false"/>
-  <arg name="enable_gyro"            default="false"/>
-  <arg name="enable_accel"           default="false"/>
-  <arg name="enable_pointcloud"      default="false"/>
-  <arg name="enable_sync"            default="false"/>
-  <arg name="enable_infra1"          default="false"/>
-  <arg name="enable_infra2"          default="false"/>
+  <!-- 建议默认 false：避免启动空窗；如果设备偶发占用问题再改 true -->
+  <arg name="initial_reset" default="false"/>
 
-  <!-- ============================================== -->
-  <!-- ✅ 图像配置：保留640*480@30fps，核心功能不变 -->
-  <!-- ============================================== -->
-  <arg name="color_width"            default="640"/>
-  <arg name="color_height"           default="480"/>
-  <arg name="depth_width"            default="640"/>
-  <arg name="depth_height"           default="480"/>
-  <arg name="clip_distance"          default="-2"/>
-  <arg name="topic_odom_in"          default="odom_in"/>
-  <arg name="calib_odom_file"        default=""/>
-  <arg name="gyro_fps"               default="0"/>
-  <arg name="accel_fps"              default="0"/>
-  <arg name="linear_accel_cov"       default="0.01"/>
-  <arg name="unite_imu_method"       default="none"/>
-  <arg name="publish_odom_tf"        default="false"/>
+  <!-- ===================== D435i 图像配置 ===================== -->
+  <arg name="color_width"  default="640"/>
+  <arg name="color_height" default="480"/>
+  <arg name="depth_width"  default="424"/>   <!-- 你之前跑通的是 424x240；想 640x480 就改成 640/480，但更吃带宽 -->
+  <arg name="depth_height" default="240"/>
+  <arg name="color_fps"    default="30"/>
+  <arg name="depth_fps"    default="30"/>
+  <arg name="clip_distance" default="-2.0"/>
 
-  <!-- ============================================== -->
-  <!-- ✅ D435i节点：适配旧驱动，无无效参数，零报错 -->
-  <!-- ============================================== -->
-  <group ns="$(arg camera2)">
+  <!-- ===================== 1) 启动 T265（只要里程计/位姿，省带宽） ===================== -->
+  <group ns="$(arg ns_t265)">
     <include file="$(find realsense2_camera)/launch/includes/nodelet.launch.xml">
-      <arg name="device_type"         value="$(arg device_type_camera2)"/>
-      <arg name="serial_no"           value="$(arg serial_no_camera2)"/>
-      <arg name="tf_prefix"           value="$(arg tf_prefix_camera2)"/>
-      <arg name="initial_reset"       value="$(arg initial_reset)"/>
-      <arg name="align_depth"         value="true"/>
-      <arg name="filters"             value=""/>
-      <arg name="color_width"         value="$(arg color_width)"/>
-      <arg name="color_height"        value="$(arg color_height)"/>
-      <arg name="depth_width"         value="$(arg depth_width)"/>
-      <arg name="depth_height"        value="$(arg depth_height)"/>
-      <arg name="clip_distance"       value="$(arg clip_distance)"/>
-      <!-- ✅ 已验证：旧驱动完全支持的禁用参数 -->
-      <arg name="enable_fisheye"      value="$(arg enable_fisheye)"/>
-      <arg name="enable_gyro"         value="$(arg enable_gyro)"/>
-      <arg name="enable_accel"        value="$(arg enable_accel)"/>
-      <arg name="enable_pointcloud"   value="$(arg enable_pointcloud)"/>
-      <arg name="enable_sync"         value="$(arg enable_sync)"/>
-      <arg name="enable_infra1"       value="$(arg enable_infra1)"/>
-      <arg name="enable_infra2"       value="$(arg enable_infra2)"/>
-      <arg name="publish_odom_tf"     value="$(arg publish_odom_tf)"/>
-      <!-- ✅ 安全参数：旧驱动原生支持，降低负载必备 -->
-      <arg name="tf_publish_rate"      value="0.0"/>
-      <arg name="publish_tf"           value="false"/>
+      <arg name="device_type"   value="t265"/>
+      <arg name="serial_no"     value="$(arg serial_no_t265)"/>
+      <arg name="tf_prefix"     value="$(arg ns_t265)"/>
+      <arg name="initial_reset" value="$(arg initial_reset)"/>
+
+      <!-- ✅ 省带宽：不发布 fisheye/imu 话题（只保留 pose/odom） -->
+      <arg name="enable_fisheye"    value="false"/>
+      <arg name="enable_fisheye1"   value="false"/>
+      <arg name="enable_fisheye2"   value="false"/>
+      <arg name="enable_gyro"       value="false"/>
+      <arg name="enable_accel"      value="false"/>
+
+      <arg name="enable_color"      value="false"/>
+      <arg name="enable_depth"      value="false"/>
+      <arg name="enable_infra1"     value="false"/>
+      <arg name="enable_infra2"     value="false"/>
+      <arg name="enable_pointcloud" value="false"/>
+
+      <!-- ✅ 必须保留：TF 发布（rtabmap / TF 树需要） -->
+      <arg name="publish_tf"        value="true"/>
+      <arg name="publish_odom_tf"   value="true"/>
+      <arg name="tf_publish_rate"   value="0.0"/>
     </include>
   </group>
 
-  <!-- T265与D435i坐标变换（保留原有配置，无修改） -->
-  <node pkg="tf" type="static_transform_publisher" name="t265_to_d400" args="-0.009375598 0.01590727 0.028273059 0 0 0 /$(arg tf_prefix_camera1)_link /$(arg tf_prefix_camera2)_link 100"/>
+  <!-- ===================== 2) 启动 D435i（只保留彩色+深度给 rtabmap） ===================== -->
+  <group ns="$(arg ns_d435i)">
+    <include file="$(find realsense2_camera)/launch/includes/nodelet.launch.xml">
+      <arg name="device_type"   value="d435i"/>
+      <arg name="serial_no"     value="$(arg serial_no_d435i)"/>
+      <!-- 建议不加 tf_prefix 或保持 camera：让 frame 更直观 -->
+      <arg name="tf_prefix"     value="$(arg ns_d435i)"/>
+      <arg name="initial_reset" value="$(arg initial_reset)"/>
 
+      <!-- ✅ rtabmap 必需：彩色 + 深度 + align_depth -->
+      <arg name="enable_color"  value="true"/>
+      <arg name="enable_depth"  value="true"/>
+      <arg name="align_depth"   value="true"/>
+
+      <arg name="color_width"   value="$(arg color_width)"/>
+      <arg name="color_height"  value="$(arg color_height)"/>
+      <arg name="depth_width"   value="$(arg depth_width)"/>
+      <arg name="depth_height"  value="$(arg depth_height)"/>
+      <arg name="color_fps"     value="$(arg color_fps)"/>
+      <arg name="depth_fps"     value="$(arg depth_fps)"/>
+      <arg name="clip_distance" value="$(arg clip_distance)"/>
+
+      <!-- ✅ 省带宽：不需要点云/红外/同步(可选) -->
+      <arg name="enable_pointcloud" value="false"/>
+      <arg name="enable_infra1"     value="false"/>
+      <arg name="enable_infra2"     value="false"/>
+      <arg name="enable_fisheye"    value="false"/>
+      <arg name="enable_gyro"       value="false"/>
+      <arg name="enable_accel"      value="false"/>
+
+      <!-- ✅ 必须保留：TF 发布（你之前把它关了会导致 TF 树断） -->
+      <arg name="publish_tf"        value="true"/>
+      <arg name="publish_odom_tf"   value="true"/>
+      <arg name="tf_publish_rate"   value="0.0"/>
+    </include>
+  </group>
+
+  <!-- ===================== 3) 静态外参：T265 -> D435i base link ===================== -->
+  <!-- 注意：frame 名要和 realsense 发布的一致（一般是 t265_link / camera_link 或带前缀） -->
+  <!-- 这里按 “tf_prefix + _link” 的习惯写：t265_link  camera_link -->
+  <node pkg="tf" type="static_transform_publisher" name="t265_to_camera_tf"
+        args="-0.009375598 0.01590727 0.028273059 0 0 0
+              $(arg ns_t265)_link $(arg ns_d435i)_link 100" />
 </launch>
+

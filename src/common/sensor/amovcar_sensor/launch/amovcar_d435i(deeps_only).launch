@@ -1,0 +1,31 @@
+<launch>
+  <!-- 核心：使用完整配置文件 rs_camera.launch，支持所有参数规范传递，无局限性 -->
+  <include file="$(find realsense2_camera)/launch/rs_camera.launch">
+    <!-- 1. 规范传递串口号（字符串类型，无溢出、无冗余，驱动可正确匹配） -->
+    <arg name="serial_no" value="938422075253"/>
+    
+    <!-- 2. 指定相机型号为 D435i，加载对应硬件配置 -->
+    <arg name="device_type" value="d435i"/>
+
+    <!-- 3. 强制关闭所有非必需功能，最大化节省USB带宽 -->
+    <arg name="enable_color"    value="false"/>  <!-- 核心：关闭彩色流（最大带宽占用项） -->
+    <arg name="enable_fisheye"  value="false"/>
+    <arg name="enable_gyro"     value="false"/>
+    <arg name="enable_accel"    value="false"/>
+    <arg name="enable_infra1"   value="false"/>
+    <arg name="enable_infra2"   value="false"/>
+    <arg name="enable_pointcloud" value="false"/>
+    <arg name="enable_sync"     value="false"/>  <!-- 关闭流同步，减少驱动开销 -->
+
+    <!-- 4. 配置轻量深度流，降低USB带宽占用（避免传输失败） -->
+    <arg name="depth_width"     value="424"/>    <!-- 低分辨率，减少数据量 -->
+    <arg name="depth_height"    value="240"/>
+    <arg name="depth_fps"       value="30"/>     <!-- 帧率适中，平衡实时性和带宽 -->
+
+    <!-- 5. 关闭深度对齐，减少驱动计算开销和带宽占用 -->
+    <arg name="align_depth"     value="false"/>
+
+    <!-- 6. 启动时硬重置相机，清理缓存/异常（解决流启动失败问题） -->
+    <arg name="initial_reset"   value="true"/>
+  </include>
+</launch>
